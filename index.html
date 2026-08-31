@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172554">
+<title>ECE-B Attendance Portal</title>
+<style>
+:root{
+ --bg:#f4f7fb;--panel:#fff;--ink:#172033;--muted:#697586;--line:#e5eaf1;
+ --primary:#2457e6;--primary-dark:#173b9d;--good:#12834b;--goodbg:#eaf8f0;
+ --bad:#c73e43;--badbg:#fff0f1;--navy:#101c3d;--shadow:0 12px 32px rgba(16,28,61,.08);
+ --radius:20px
+}
+*{box-sizing:border-box}
+body{
+ margin:0;color:var(--ink);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ background:radial-gradient(circle at 10% 0%,#dce7ff 0,transparent 28%),var(--bg)
+}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.wrap{max-width:1040px;margin:auto;padding:18px 16px 55px}
+.hero{
+ background:linear-gradient(135deg,var(--navy),#1e3d87 60%,#315bea);
+ color:#fff;border-radius:26px;padding:24px 22px;margin-bottom:18px;
+ display:flex;align-items:center;gap:16px;box-shadow:0 18px 40px rgba(16,28,61,.18)
+}
+.logo{width:62px;height:62px;border-radius:18px;background:#fff;color:var(--primary-dark);display:grid;place-items:center;font-weight:950;font-size:20px}
+h1{margin:0;font-size:28px;letter-spacing:-.7px}.sub{margin-top:5px;opacity:.78;font-size:13px}
+.section{
+ background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:var(--radius);
+ box-shadow:var(--shadow);padding:22px;margin-top:16px
+}
+h2{font-size:20px;margin:0 0 17px;letter-spacing:-.2px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field label{display:block;font-size:12px;font-weight:900;color:var(--muted);margin:0 0 7px;text-transform:uppercase;letter-spacing:.4px}
+.field input,.field select,.field textarea{
+ width:100%;border:1px solid var(--line);background:#f9fbff;border-radius:13px;padding:13px 14px;
+ outline:none;color:var(--ink);transition:.18s
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(36,87,230,.1)}
+.field textarea{min-height:88px;resize:vertical}
+.hidden{display:none!important}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode button{border:1px solid var(--line);background:#fff;padding:14px;border-radius:14px;font-weight:900;transition:.18s}
+.mode button.active.present{background:var(--goodbg);border-color:#93d5af;color:var(--good)}
+.mode button.active.absent{background:var(--badbg);border-color:#efa8ad;color:var(--bad)}
+.note{color:var(--muted);font-size:13px;margin-top:10px;line-height:1.5}
+.search{margin:14px 0 12px}.search input{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fbfcff}
+.tools{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px}
+.btn{border:1px solid var(--line);background:#fff;padding:10px 14px;border-radius:12px;font-weight:850;transition:.18s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 5px 15px rgba(16,28,61,.08)}
+.btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)}.btn.danger{color:var(--bad)}
+.btn.small{padding:8px 11px;font-size:12px}
+.stats{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}
+.pill{padding:9px 13px;border-radius:12px;background:#f1f4f8;font-weight:900;font-size:12px}
+.pill.good{background:var(--goodbg);color:var(--good)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.blue{background:#edf2ff;color:#3151a9}
+.students{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:570px;overflow:auto;padding:3px}
+.student{
+ display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:15px;
+ padding:12px 13px;background:#fff;min-width:0;transition:.15s
+}
+.student:hover{border-color:#bdc9e5;background:#fafdff}
+.student input{width:20px;height:20px;accent-color:var(--primary);flex:0 0 auto}
+.student .info{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:24px;width:100%}
+.student .name{font-weight:850;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.student .roll{font-size:12px;color:#53627a;font-weight:800;white-space:nowrap;margin-left:auto;padding-left:14px;border-left:1px solid #e5eaf1}
+.actions{display:grid;grid-template-columns:1fr 1.3fr 1.5fr;gap:10px;margin-top:15px}
+.record{border:1px solid var(--line);border-radius:16px;padding:15px;margin-top:10px;background:#fff}
+.recordtop{display:flex;justify-content:space-between;gap:15px}
+.recordtitle{font-weight:950}.record-sep{color:#9aa5b5;margin:0 2px}
+.recordmeta{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.55}
+.recordright{text-align:right;font-weight:950;white-space:nowrap}
+.recordactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+.student-detail{display:none}.student-detail.open{display:block}
+.detailhead{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.bigpct{font-size:32px;font-weight:950;color:var(--primary)}
+.bar{height:9px;background:#edf0f5;border-radius:99px;overflow:hidden;margin:10px 0}.bar>span{display:block;height:100%;background:var(--primary);border-radius:99px}
+.history{max-height:330px;overflow:auto}.hist{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}
+.presenttag{color:var(--good);font-weight:950}.absenttag{color:var(--bad);font-weight:950}
+.footer-note{margin-top:18px;padding:15px 17px;border-radius:15px;background:#fff8e5;border:1px solid #f1dfa0;color:#644f0a;font-weight:750;font-size:13px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111827;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.2);display:none;z-index:20}
+@media(max-width:680px){
+ body{background:radial-gradient(circle at 10% 0%,#dce7ff 0,transparent 30%),var(--bg)}
+ .wrap{padding:10px 11px 35px}.hero{padding:20px 17px;border-radius:21px}.logo{width:52px;height:52px;border-radius:15px}h1{font-size:22px}
+ .grid{grid-template-columns:1fr}.section{padding:17px;margin-top:12px}.students{grid-template-columns:1fr;max-height:520px}
+ .student .info{gap:14px}.student .name{font-size:14px}.student .roll{font-size:11px}
+ .actions{grid-template-columns:1fr}.recordtop{display:block}.recordright{text-align:left;margin-top:7px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero"><div class="logo">EB</div><div><h1>ECE-B Attendance Portal</h1><div class="sub">Smart attendance • saved history • private analytics</div></div></header>
+
+<section class="section">
+<h2>📋 Class Details</h2>
+<div class="grid">
+<div class="field"><label>👨‍🏫 Faculty</label><select id="faculty"></select><input id="facultyCustom" class="hidden" placeholder="Enter faculty name"></div>
+<div class="field"><label>📚 Subject</label><select id="subject"></select><input id="subjectCustom" class="hidden" placeholder="Enter subject name"></div>
+<div class="field"><label>🏫 Section</label><input id="section" value="ECE-B" readonly></div>
+<div class="field"><label>📅 Date</label><input id="date" type="date"></div>
+<div class="field"><label>🕐 Period</label><select id="period"></select></div>
+
+</div>
+<div class="field" style="margin-top:14px"><label>📝 Topics Covered</label><textarea id="topics" placeholder="Write topics covered in this class..."></textarea></div>
+<div id="batchWrap" class="field hidden" style="margin-top:14px"><label>🧪 Lab Batch</label><select id="batch"><option value="">Select batch</option><option>Batch 1</option><option>Batch 2</option></select></div>
+</section>
+
+<section class="section">
+<h2>📝 Attendance Mode</h2>
+<div class="mode"><button id="presentMode" class="active present">🟢 Mark Presentees</button><button id="absentMode" class="absent">🔴 Mark Absentees</button></div>
+<div class="note" id="modeNote">Select the students who are present. Students not selected will be treated as absent.</div>
+<div class="search"><input id="search" placeholder="🔍 Search name or roll number..."></div>
+<div class="tools"><button class="btn" id="selectVisible">Select All Visible</button><button class="btn" id="clearVisible">Clear Visible</button><button class="btn" id="selectAll">Select All</button><button class="btn" id="clearAll">Clear All</button></div>
+<div class="stats"><span class="pill blue" id="totalPill">Class Strength: 63</span><span class="pill good" id="presentPill">Present: 0</span><span class="pill bad" id="absentPill">Absent: 63</span></div>
+<div id="students" class="students"></div>
+<div class="actions"><button class="btn" id="reset">↺ Reset</button><button class="btn" id="share">↗ Share Attendance</button><button class="btn primary" id="submit">✓ Submit Attendance</button></div>
+</section>
+
+<section class="section">
+<h2>💾 Saved Attendance Records</h2>
+<div id="records"></div>
+</section>
+
+<section class="section">
+<h2>📊 Individual Attendance</h2>
+<div class="search"><input id="studentSearch" placeholder="🔍 Search student name or roll number..."></div>
+<div id="studentList"></div>
+<div id="studentDetail" class="student-detail"></div>
+</section>
+
+<section class="section">
+<h2>🛡️ Data & Backup</h2>
+<div class="tools"><button class="btn" id="export">⬇️ Backup Attendance</button><button class="btn" id="importBtn">⬆️ Restore Backup</button><button class="btn danger" id="clearData">Delete All Saved Attendance</button><input id="fileInput" type="file" accept=".json" class="hidden"></div>
+<div class="note">Attendance is stored in this browser using IndexedDB. Backup regularly if you change devices or browsers.</div>
+</section>
+
+<div class="footer-note">⚠️ Note: If you were present but marked absent by mistake, reach out to the faculty immediately! 💡</div>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+const DATA = {"students":[{"id":"23E11A0449","roll":"23E11A0449","name":"Binamoni Sandeep"},{"id":"24E11A0457","roll":"24E11A0457","name":"ATHI SWATHI"},{"id":"24E11A0458","roll":"24E11A0458","name":"BADIGAR SAI DHANUSH"},{"id":"24E11A0459","roll":"24E11A0459","name":"BANDARU THIRUPATHI SWAMY"},{"id":"24E11A0460","roll":"24E11A0460","name":"BANOTHU NARASIMHA NAIK"},{"id":"24E11A0461","roll":"24E11A0461","name":"BOLLEDULLA RUDRANSH NATH"},{"id":"24E11A0462","roll":"24E11A0462","name":"BURA AKHIL"},{"id":"24E11A0463","roll":"24E11A0463","name":"CHATAMONI AKHILA"},{"id":"24E11A0464","roll":"24E11A0464","name":"CHEGURI SHIVA KUMAR"},{"id":"24E11A0465","roll":"24E11A0465","name":"DHAMASTHAPURAM AKSHAYA"},{"id":"24E11A0467","roll":"24E11A0467","name":"DHARAVATH THANUSREE"},{"id":"24E11A0468","roll":"24E11A0468","name":"GADDALA MADHAVA SAIRAM"},{"id":"24E11A0469","roll":"24E11A0469","name":"GADDAM DEEPAK"},{"id":"24E11A0471","roll":"24E11A0471","name":"GOLLENA KRISHNA"},{"id":"24E11A0472","roll":"24E11A0472","name":"JANI THOTAPALLY"},{"id":"24E11A0473","roll":"24E11A0473","name":"G SUNIL"},{"id":"24E11A0474","roll":"24E11A0474","name":"SINGARAM SUNNY ABISHEK"},{"id":"24E11A0475","roll":"24E11A0475","name":"KOMATI ARUN KUMAR"},{"id":"24E11A0476","roll":"24E11A0476","name":"GURAJALA SHRUTHIKA"},{"id":"24E11A0477","roll":"24E11A0477","name":"THAMMALI SAI BHAVANA"},{"id":"24E11A0478","roll":"24E11A0478","name":"Merugu shiva"},{"id":"24E11A0479","roll":"24E11A0479","name":"JOGU NISHANTH"},{"id":"24E11A0480","roll":"24E11A0480","name":"Kadari Udaykiran Reddy"},{"id":"24E11A0481","roll":"24E11A0481","name":"KALAKUNTLA SAI GANESH"},{"id":"24E11A0482","roll":"24E11A0482","name":"KALAPPAGARI ABHINAV"},{"id":"24E11A0483","roll":"24E11A0483","name":"KANKALA NAGARANI"},{"id":"24E11A0484","roll":"24E11A0484","name":"KATHI ANITHA"},{"id":"24E11A0485","roll":"24E11A0485","name":"KODELA THARUN"},{"id":"24E11A0486","roll":"24E11A0486","name":"KOLAN CHARAN REDDY"},{"id":"24E11A0487","roll":"24E11A0487","name":"KOTAGIRI JASHWANTH CHARY"},{"id":"24E11A0488","roll":"24E11A0488","name":"PEDDAPURAM AKHIL"},{"id":"24E11A0489","roll":"24E11A0489","name":"Kurakula Bharath Kumar"},{"id":"24E11A0490","roll":"24E11A0490","name":"LENKALAPALLY PRANAY TEJA"},{"id":"24E11A0492","roll":"24E11A0492","name":"L PRUDHVIRAJU"},{"id":"24E11A0493","roll":"24E11A0493","name":"MAIDAM AKSHAYA"},{"id":"24E11A0494","roll":"24E11A0494","name":"NADIKUDA DEVI SRI PRASAD"},{"id":"24E11A0495","roll":"24E11A0495","name":"NAKIREKANTI BHANU CHANDRA PRASAD"},{"id":"24E11A0496","roll":"24E11A0496","name":"NAKKA DHANRAJ"},{"id":"24E11A0497","roll":"24E11A0497","name":"NENAVATH GUNDA"},{"id":"24E11A0498","roll":"24E11A0498","name":"PUTTA RAVICHANDRIKA"},{"id":"24E11A0499","roll":"24E11A0499","name":"PALLE MIKSHITHA"},{"id":"24E11A04A0","roll":"24E11A04A0","name":"PANNALA NIMITTHA"},{"id":"24E11A04A1","roll":"24E11A04A1","name":"PENUGONDA HARSHITH"},{"id":"24E11A04A2","roll":"24E11A04A2","name":"SILIVERU SIDDHARTH"},{"id":"24E11A04A4","roll":"24E11A04A4","name":"SHIVANI SANTHOSHI KUMARI"},{"id":"24E11A04A5","roll":"24E11A04A5","name":"THIRTHIYAL VARSHITH SAI"},{"id":"24E11A04A6","roll":"24E11A04A6","name":"THORNE ASHMITHA"},{"id":"24E11A04A7","roll":"24E11A04A7","name":"U.AKHILA"},{"id":"24E11A04A8","roll":"24E11A04A8","name":"Goura pooja"},{"id":"24E11A04A9","roll":"24E11A04A9","name":"PASNURI VENKATA RAMANA"},{"id":"24E11A04B0","roll":"24E11A04B0","name":"VUSHAKOLA RAHUL"},{"id":"25E15A0416","roll":"25E15A0416","name":"KOYALKAR SHRUTHIKA"},{"id":"25E15A0417","roll":"25E15A0417","name":"MANDLA LOHITHA"},{"id":"25E15A0418","roll":"25E15A0418","name":"RAVULA VAISHNAVI"},{"id":"25E15A0419","roll":"25E15A0419","name":"V KALYAN"},{"id":"25E15A0420","roll":"25E15A0420","name":"PATHURI VAISHNAVI"},{"id":"25E15A0421","roll":"25E15A0421","name":"BADIKELA HARI PRAKASH"},{"id":"25E15A0422","roll":"25E15A0422","name":"RAGULA MYKRANTH"},{"id":"25E15A0423","roll":"25E15A0423","name":"SILLA BHANU PRAKASH"},{"id":"25E15A0425","roll":"25E15A0425","name":"BEJENKI LAHARI"},{"id":"25E15A0426","roll":"25E15A0426","name":"D JAI SUBHASH"},{"id":"25E15A0427","roll":"25E15A0427","name":"M RAMCHARAN"},{"id":"25E15A0428","roll":"25E15A0428","name":"REPALLE VAGDEVI"}],"faculty":["Ms. A. Vidyasree","Mr. Nagarjuna","Mr. B. Srinidhi","Mr. Qaiser Raza","Mr. Sudharshan","Ms. Adiba Shamin"],"subjects":["EMI","IoTAP","MC","CS","BEFA","AECS LAB","IoTAP LAB","MC LAB"],"periods":[{"code":"P1","time":"9:20–10:10"},{"code":"P2","time":"10:10–11:00"},{"code":"P3","time":"11:10–12:00"},{"code":"P4","time":"12:00–12:50"},{"code":"P5","time":"1:30–2:20"},{"code":"P6","time":"2:20–3:10"},{"code":"P3,4","time":"11:10–12:50"},{"code":"P5,6","time":"1:30–3:10"}],"labSubjects":["AECS LAB","IoTAP LAB","MC LAB"],"batches":{"Batch 1":["24E11A0457","24E11A0458","24E11A0459","24E11A0460","24E11A0461","24E11A0462","24E11A0463","24E11A0464","24E11A0465","24E11A0467","24E11A0468","24E11A0469","24E11A0471","24E11A0472","24E11A0473","24E11A0474","24E11A0475","24E11A0476","24E11A0477","24E11A0478","24E11A0479","24E11A0480","24E11A0481","24E11A0482","24E11A0483","24E11A0484","24E11A0485","24E11A0486","24E11A0487","24E11A0488","24E11A0489"],"Batch 2":["24E11A0490","24E11A0492","24E11A0493","24E11A0494","24E11A0495","24E11A0496","24E11A0497","24E11A0498","24E11A0499","24E11A04A0","24E11A04A1","24E11A04A2","24E11A04A4","24E11A04A5","24E11A04A6","24E11A04A7","24E11A04A8","24E11A04A9","24E11A04B0","25E15A0416","25E15A0417","25E15A0418","25E15A0419","25E15A0420","25E15A0421","25E15A0422","25E15A0423","25E15A0425","25E15A0426","25E15A0427","25E15A0428"]}};
+const DB_NAME='ece-b-attendance-v2', STORE='records';
+let db, mode='present', status=new Map(), visibleStudents=[], selectedBatch='', detailId=null;
+
+const $=id=>document.getElementById(id);
+function today(){return new Date().toISOString().slice(0,10)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]))}
+function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.__toast);window.__toast=setTimeout(()=>t.style.display='none',2200)}
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:'id'});r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>rej(r.error)})}
+function allRecords(){return new Promise((res,rej)=>{const r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>res(r.result.sort((a,b)=>b.savedAt-a.savedAt));r.onerror=()=>rej(r.error)})}
+function putRecord(x){return new Promise((res,rej)=>{const r=db.transaction(STORE,'readwrite').objectStore(STORE).put(x);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+function deleteRecord(id){return new Promise((res,rej)=>{const r=db.transaction(STORE,'readwrite').objectStore(STORE).delete(id);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+function clearRecords(){return new Promise((res,rej)=>{const r=db.transaction(STORE,'readwrite').objectStore(STORE).clear();r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+
+function fillSelect(el, items, otherLabel){
+  el.innerHTML=items.map(x=>`<option>${esc(x)}</option>`).join('')+`<option value="__other">${otherLabel}</option>`;
+}
+function eligible(){
+  if(!selectedBatch) return DATA.students;
+  const ids=new Set(DATA.batches[selectedBatch]||[]);
+  return DATA.students.filter(s=>ids.has(s.id));
+}
+function setDefaults(){
+  fillSelect($('faculty'),DATA.faculty,'Other / Enter Faculty Name');
+  fillSelect($('subject'),DATA.subjects,'Other / Enter Subject Name');
+  $('date').value=today();
+  $('period').innerHTML=DATA.periods.map(p=>`<option value="${esc(p.code)}">${esc(p.code)} | ${esc(p.time)}</option>`).join('');
+  updateCustoms(); updateBatchVisibility();
+}
+function updateCustoms(){
+  $('facultyCustom').classList.toggle('hidden',$('faculty').value!=='__other');
+  $('subjectCustom').classList.toggle('hidden',$('subject').value!=='__other');
+}
+function isLab(){return DATA.labSubjects.includes(getSubject())}
+function updateBatchVisibility(){
+  const show=isLab(); $('batchWrap').classList.toggle('hidden',!show);
+  if(!show){selectedBatch='';$('batch').value='';}
+  renderStudents();
+}
+function getFaculty(){return $('faculty').value==='__other'?$('facultyCustom').value.trim():$('faculty').value}
+function getSubject(){return $('subject').value==='__other'?$('subjectCustom').value.trim():$('subject').value}
+function getPeriod(){return $('period').value}
+function resetStatus(){status=new Map(eligible().map(s=>[s.id,false]));renderStudents()}
+function renderStudents(){
+  const arr=eligible(); const q=$('search').value.trim().toLowerCase(); visibleStudents=arr.filter(s=>(s.name+' '+s.roll).toLowerCase().includes(q));
+  $('totalPill').textContent=`Class Strength: ${arr.length}`;
+  $('students').innerHTML=visibleStudents.map(s=>{
+    const checked=mode==='present'?!!status.get(s.id):!status.get(s.id);
+    return `<label class="student"><input type="checkbox" data-id="${esc(s.id)}" ${checked?'checked':''}><span class="info"><span class="name">${esc(s.name)}</span><span class="roll">${esc(s.roll)}</span></span></label>`;
+  }).join('');
+  $('students').querySelectorAll('input').forEach(c=>c.addEventListener('change',e=>{
+    const id=e.target.dataset.id; status.set(id,mode==='present'?e.target.checked:!e.target.checked); updateStats();
+  }));
+  updateStats();
+}
+function updateStats(){
+  const arr=eligible(), present=arr.filter(s=>status.get(s.id)).length, absent=arr.length-present;
+  $('presentPill').textContent=`Present: ${present}`;$('absentPill').textContent=`Absent: ${absent}`;
+}
+function setMode(m){mode=m;$('presentMode').classList.toggle('active',m==='present');$('absentMode').classList.toggle('active',m==='absent');$('modeNote').textContent=m==='present'?'Select the students who are present. Students not selected will be treated as absent.':'Select the students who are absent. Students not selected will be treated as present.';renderStudents()}
+function selectVisible(value){visibleStudents.forEach(s=>status.set(s.id,mode==='present'?value:!value));renderStudents()}
+function classInfo(){
+  const faculty=getFaculty(),subject=getSubject(),date=$('date').value,period=getPeriod(),topics=$('topics').value.trim();
+  if(!faculty||!subject||!date||!period){toast('Please complete Faculty, Subject, Date and Period.');return null}
+  if(isLab()&&!selectedBatch){toast('Select a lab batch.');return null}
+  return {faculty,subject,date,period,topics,batch:isLab()?selectedBatch:null};
+}
+function currentLists(){
+  const arr=eligible(),present=arr.filter(s=>status.get(s.id)),absent=arr.filter(s=>!status.get(s.id));
+  const usePresent=present.length<=absent.length;
+  return {arr,present,absent,usePresent,chosen:usePresent?present:absent};
+}
+function shareText(){
+  const info=classInfo(); if(!info)return;
+  const {arr,present,absent,usePresent,chosen}=currentLists();
+  const pct=arr.length ? (present.length/arr.length*100).toFixed(2) : '0.00';
+  const label=usePresent?'PRESENT':'ABSENT';
+
+  // Share only the shorter list. For sharing, roll numbers are displayed
+  // compactly: the first roll number is full, later entries use only the
+  // distinguishing suffix where it is unambiguous.
+  const compactRolls=chosen.map(s=>s.roll);
+  let lines=[];
+  for(let i=0;i<compactRolls.length;i++){
+    const r=compactRolls[i];
+    if(i===0){lines.push(r);continue;}
+    if(r.startsWith('24E11A04')) lines.push(r.slice(-3));
+    else if(r.startsWith('25E15A04')) lines.push(r.slice(-3));
+    else lines.push(r);
+  }
+
+  let text=`🚨 CLASS ATTENDANCE UPDATE 🚨
+🧑‍🏫 FACULTY: ${info.faculty}
+📚 SUBJECT: ${info.subject}
+🎯 SECTION: ECE-B
+📆 DATE: ${info.date}
+⏳ PERIOD: ${info.period}
+
+📜 TOPICS COVERED:
+${info.topics || '—'}
+
+✅ Present: ${present.length}
+❌ Absent: ${absent.length}
+👥 Total: ${arr.length}
+📊 Class Attendance: ${pct}%
+
+${usePresent?'🟢 PRESENT':'🔴 ABSENT'} (${chosen.length}):
+${lines.join(', ')}
+
+⚠️ Note: If you were present but marked absent by mistake, reach out to the faculty immediately! 💡`;
+  return text;
+}
+async function share(){
+  const text=shareText(); if(!text)return;
+  try{
+    if(navigator.share){await navigator.share({title:'ECE-B Attendance',text});}
+    else {await navigator.clipboard.writeText(text);toast('Attendance copied. Paste it into WhatsApp or your group.');}
+  }catch(e){if(e.name!=='AbortError')toast('Share was cancelled or unavailable.')}
+}
+async function submit(){
+  const info=classInfo();if(!info)return;
+  const {arr,present}=currentLists();
+  if(!arr.length){toast('No students are available for this attendance.');return;}
+  if(!confirm(`Save this class?\n\n${info.subject} • ${info.period}\n${present.length}/${arr.length} present`))return;
+  try{
+    const record={
+      id:(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)),
+      savedAt:Date.now(),...info,roster:arr.map(s=>s.id),present:present.map(s=>s.id)
+    };
+    await putRecord(record);
+    await renderRecords();
+    await renderStudentList();
+    toast('✓ Attendance submitted and saved.');
+  }catch(err){
+    console.error(err);
+    toast('Could not save attendance. Please try again.');
+  }
+}
+async function renderRecords(){
+  const rs=await allRecords();
+  if(!rs.length){$('records').innerHTML='<div class="note">No attendance submitted yet in this browser.</div>';return}
+  $('records').innerHTML=rs.map(r=>{const total=r.roster.length,p=r.present.length,pct=total?p/total*100:0;return `<div class="record"><div class="recordtop"><div><div class="recordtitle">📚 ${esc(r.subject)} <span class="record-sep">•</span> ECE-B <span class="record-sep">•</span> ${esc(r.period)}</div><div class="recordmeta">📅 ${esc(r.date)} · 👨‍🏫 ${esc(r.faculty)}${r.batch?' · 🧪 '+esc(r.batch):''}${r.topics?' · 📝 '+esc(r.topics):''}</div></div><div class="recordright">${p}/${total}<br><span style="font-size:12px;color:var(--muted)">${pct.toFixed(2)}%</span></div></div><div class="recordactions"><button class="btn small" onclick="viewRecord('${r.id}')">View</button><button class="btn small danger" onclick="removeRecord('${r.id}')">Delete</button></div></div>`}).join('');
+}
+window.viewRecord=async id=>{const r=(await allRecords()).find(x=>x.id===id);if(!r)return;const arr=DATA.students.filter(s=>r.roster.includes(s.id));const present=new Set(r.present);$('studentDetail').innerHTML=`<div class="detailhead"><div><b>${esc(r.subject)} • ${esc(r.date)}</b><div class="recordmeta">${esc(r.faculty)} · ${esc(r.period)}${r.batch?' · '+esc(r.batch):''}</div></div><button class="btn small" onclick="$('studentDetail').classList.remove('open')">Close</button></div><div class="history" style="margin-top:12px">${arr.map(s=>`<div class="hist"><span>${esc(s.name)} — ${esc(s.roll)}</span><b class="${present.has(s.id)?'presenttag':'absenttag'}">${present.has(s.id)?'Present':'Absent'}</b></div>`).join('')}</div>`;$('studentDetail').classList.add('open');$('studentDetail').scrollIntoView({behavior:'smooth',block:'start'})}
+window.removeRecord=async id=>{if(confirm('Delete this saved class attendance?')){await deleteRecord(id);renderRecords();renderStudentList();toast('Record deleted.')}}
+
+async function statsFor(id){
+  const rs=await allRecords(), relevant=rs.filter(r=>r.roster.includes(id)), p=relevant.filter(r=>r.present.includes(id)).length, a=relevant.length-p;
+  return {total:relevant.length,present:p,absent:a,pct:relevant.length?p/relevant.length*100:0,relevant};
+}
+async function renderStudentList(){
+  const q=$('studentSearch').value.trim().toLowerCase(), arr=DATA.students.filter(s=>(s.name+' '+s.roll).toLowerCase().includes(q));
+  const rs=await allRecords();
+  $('studentList').innerHTML=(await Promise.all(arr.map(async s=>{const rel=rs.filter(r=>r.roster.includes(s.id)),p=rel.filter(r=>r.present.includes(s.id)).length,pct=rel.length?p/rel.length*100:0;return `<button class="student" style="width:100%;text-align:left;margin-bottom:8px" onclick="openStudent('${s.id}')"><span class="info"><span class="name">${esc(s.name)}</span><span class="roll">${esc(s.roll)}</span></span><span style="margin-left:auto;font-weight:900">${pct.toFixed(1)}%</span></button>`}))).join('');
+}
+window.openStudent=async id=>{const s=DATA.students.find(x=>x.id===id);const st=await statsFor(id);$('studentDetail').innerHTML=`<div class="detailhead"><div><h3 style="margin:0">${esc(s.name)}</h3><div class="recordmeta">${esc(s.roll)}</div></div><div class="bigpct">${st.pct.toFixed(2)}%</div></div><div class="bar"><span style="width:${Math.min(100,Math.max(0,st.pct))}%"></span></div><div class="stats"><span class="pill blue">Classes: ${st.total}</span><span class="pill good">Present: ${st.present}</span><span class="pill bad">Absent: ${st.absent}</span></div><div class="history">${st.relevant.map(r=>`<div class="hist"><span>📅 ${esc(r.date)} · ${esc(r.subject)} · ${esc(r.period)}${r.batch?' · 🧪 '+esc(r.batch):''}</span><b class="${r.present.includes(id)?'presenttag':'absenttag'}">${r.present.includes(id)?'Present':'Absent'}</b></div>`).join('')||'<div class="note">No attendance history yet.</div>'}</div>`;$('studentDetail').classList.add('open');$('studentDetail').scrollIntoView({behavior:'smooth',block:'start'})}
+
+async function exportData(){
+  const payload={app:'ECE-B Attendance Portal',version:2,exportedAt:new Date().toISOString(),records:await allRecords()};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ece-b-attendance-backup.json';a.click();URL.revokeObjectURL(a.href);toast('Backup downloaded.');
+}
+$('importBtn').onclick=()=>$('fileInput').click();
+$('fileInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const p=JSON.parse(await f.text());if(!Array.isArray(p.records))throw Error();for(const r of p.records)await putRecord(r);toast('Backup restored.');renderRecords();renderStudentList()}catch{toast('Invalid backup file.')}e.target.value=''};
+$('clearData').onclick=async()=>{if(confirm('Delete ALL saved attendance records from this browser? This cannot be undone unless you have a backup.')){await clearRecords();renderRecords();renderStudentList();toast('All saved attendance deleted.')}};
+
+$('faculty').onchange=updateCustoms;$('subject').onchange=()=>{updateCustoms();updateBatchVisibility()};$('batch').onchange=e=>{selectedBatch=e.target.value;resetStatus()};$('search').oninput=renderStudents;$('studentSearch').oninput=renderStudentList;
+$('presentMode').onclick=()=>setMode('present');$('absentMode').onclick=()=>setMode('absent');
+$('selectVisible').onclick=()=>selectVisible(true);$('clearVisible').onclick=()=>selectVisible(false);
+$('selectAll').onclick=()=>{eligible().forEach(s=>status.set(s.id,mode==='present'));renderStudents()};
+$('clearAll').onclick=()=>{eligible().forEach(s=>status.set(s.id,mode==='absent'));renderStudents()};
+$('reset').onclick=()=>resetStatus();$('share').onclick=share;$('submit').onclick=submit;$('export').onclick=exportData;
+
+(async()=>{await openDB();setDefaults();resetStatus();await renderRecords();await renderStudentList()})()
+</script>
+</body>
+</html>
